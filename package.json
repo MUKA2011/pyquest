@@ -1,0 +1,16 @@
+{
+  "name": "pyquest",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PyQuest — offline Python learning game with 100 levels",
+  "scripts": {
+    "build": "python tools/build_content.py",
+    "verify": "node tools/verify_levels.js",
+    "docs:levels": "python tools/build_levels_overview.py",
+    "test:unit": "node tests/store.test.mjs && node tests/engine.test.mjs && node tests/editor.test.mjs",
+    "test:e2e": "node tests/browser_e2e.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

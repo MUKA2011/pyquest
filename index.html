@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8fc">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="PyQuest：在浏览器里真实运行 Python 的闯关学习网页。">
+  <title>PyQuest · Python 百关闯关</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>
+    if (window.location.protocol === 'file:') {
+      document.documentElement.classList.add('file-protocol');
+    }
+  </script>
+</head>
+<body>
+  <div class="file-warning" id="file-warning">
+    <div class="file-warning-card">
+      <div class="brand-mark" aria-hidden="true">&gt;_</div>
+      <div class="eyebrow">PYQUEST · LOCAL SETUP</div>
+      <h1>请通过启动脚本打开 PyQuest</h1>
+      <p>浏览器不允许直接双击 HTML 文件加载 Python 运行环境。请回到项目文件夹，双击 <code>启动网页.bat</code>，页面会自动打开。</p>
+      <p class="muted">也可以在该文件夹里运行 <code>python tools/serve.py</code>，或使用任意本地 HTTP 静态服务器。看到这个页面，是因为当前地址以 <code>file://</code> 开头。</p>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="#/home" aria-label="PyQuest 首页">
+          <span class="brand-mark" aria-hidden="true">&gt;_</span>
+          <span class="brand-text">
+            <strong>PyQuest</strong>
+            <span>Python 百关闯关</span>
+          </span>
+        </a>
+
+        <div class="topbar-stats" aria-label="学习进度">
+          <span class="stat-pill stat-progress" title="已通关关卡">
+            <span class="stat-label">进度</span>
+            <strong id="stat-progress">0/100</strong>
+          </span>
+          <span class="stat-pill stat-stars" title="获得的星星">
+            <span class="stat-label">星星</span>
+            <strong id="stat-stars">0/300</strong>
+          </span>
+          <span class="stat-pill stat-xp" title="经验值">
+            <span class="stat-label">XP</span>
+            <strong id="stat-xp">0</strong>
+          </span>
+        </div>
+
+        <span id="engine-chip" class="engine-chip is-loading" title="Python 运行环境状态">
+          <span class="engine-dot" aria-hidden="true"></span>
+          <span class="engine-label" id="engine-label">引擎启动中</span>
+        </span>
+
+        <button class="help-btn" type="button" data-action="open-help" aria-label="玩法说明" title="玩法说明">?</button>
+      </div>
+    </header>
+
+    <div id="engine-banner" class="engine-banner" role="alert" hidden>
+      <span class="engine-banner-icon" aria-hidden="true">!</span>
+      <div class="engine-banner-copy">
+        <strong>Python 引擎没有正常启动</strong>
+        <span id="engine-banner-detail">请确认页面是通过启动脚本打开的，然后点击「重试引擎」。</span>
+      </div>
+      <button class="btn btn-secondary btn-sm" type="button" data-action="retry-engine">重试引擎</button>
+    </div>
+
+    <main id="view" class="view" aria-live="off">
+      <div class="boot-screen">
+        <span class="spinner spinner-lg" aria-hidden="true"></span>
+        <span>正在整理关卡…</span>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="help-dialog" class="modal" aria-labelledby="help-title">
+    <div class="modal-card help-card">
+      <button class="modal-close" type="button" data-action="close-help" aria-label="关闭帮助">×</button>
+      <div class="eyebrow">HOW TO PLAY</div>
+      <h2 id="help-title">怎么闯关？</h2>
+      <ol class="help-steps">
+        <li>
+          <div><strong>读知识卡，看清任务</strong><span>每关先讲一小块知识，再给出明确的输入输出要求。</span></div>
+        </li>
+        <li>
+          <div><strong>写代码，先运行再提交</strong><span>「运行」用样例输入看输出；「提交」让隐藏测试逐条检查。</span></div>
+        </li>
+        <li>
+          <div><strong>卡住了再看提示</strong><span>每关有 3 级渐进提示；参考答案放在最后，查看前需要确认。</span></div>
+        </li>
+        <li>
+          <div><strong>通过测试，解锁下一关</strong><span>同一章按顺序解锁；打开自由模式可以预览全部关卡。</span></div>
+        </li>
+      </ol>
+      <div class="help-grid">
+        <section class="help-box">
+          <h3>星级规则</h3>
+          <ul>
+            <li><b>3★</b>：不看提示、不看答案，第一次提交就通过</li>
+            <li><b>2★</b>：没有看参考答案，正常通过</li>
+            <li><b>1★</b>：查看参考答案后通过</li>
+            <li>历史最高星级只升不降；通过得 10 XP，每颗星再加 5 XP。</li>
+          </ul>
+        </section>
+        <section class="help-box">
+          <h3>快捷键与操作</h3>
+          <ul>
+            <li><code>Ctrl / Cmd + Enter</code>：运行代码</li>
+            <li><code>Ctrl / Cmd + Shift + Enter</code>：提交判题</li>
+            <li><code>Tab</code>：插入 4 个空格；回车自动缩进</li>
+            <li>所有代码和进度只保存在本机浏览器中。</li>
+          </ul>
+        </section>
+      </div>
+      <p class="help-note">Python 在浏览器里的 Web Worker 中真实运行，代码不会上传到任何服务器。请使用「提交」而不是只看「运行」来判断是否真正通过。</p>
+      <div class="help-actions">
+        <button class="btn btn-danger btn-sm" type="button" data-action="reset-progress">重置全部进度</button>
+        <button class="btn btn-primary btn-sm" type="button" data-action="close-help">知道了</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="modal" aria-labelledby="confirm-title">
+    <div class="modal-card confirm-card">
+      <h2 class="confirm-title" id="confirm-title">确认操作</h2>
+      <p class="confirm-message" id="confirm-message"></p>
+      <div class="confirm-actions">
+        <button id="confirm-cancel" class="btn btn-ghost" type="button">取消</button>
+        <button id="confirm-ok" class="btn btn-primary" type="button">确定</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="success-dialog" class="modal success-dialog" aria-labelledby="success-title"></dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">PyQuest 需要启用 JavaScript 才能运行。</div>
+  </noscript>
+
+  <script src="vendor/marked/marked.umd.js"></script>
+  <script type="module" src="js/app.mjs"></script>
+</body>
+</html>
